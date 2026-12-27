@@ -859,7 +859,9 @@ EOF
     IFS='|' read -r _dir _repo_pkg pub_name _lib_name _lic <<< "$entry"
     printf '%s = { path = "../unpacked/%s-%s" }\n' "$pub_name" "$pub_name" "$VERSION"
   done
-  for v in "${PATCHED_VENDOR_CRATES[@]}"; do
+  # `${arr[@]+...}` keeps an empty array from tripping `set -u` on bash 3.2 (macOS /bin/bash),
+  # where "${arr[@]}" of an empty array is an unbound variable.
+  for v in ${PATCHED_VENDOR_CRATES[@]+"${PATCHED_VENDOR_CRATES[@]}"}; do
     IFS='|' read -r patch_crate patch_path <<< "$v"
     printf '%s = { path = "../../src/%s" }\n' "$patch_crate" "$patch_path"
   done
