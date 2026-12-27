@@ -27,6 +27,7 @@ EXPECTED_CRATES = [
     ("crates/rune-layout", "rune-layout", "rune-ui-layout", "rune_ui_layout", "MIT"),
     ("crates/rune-deflate", "rune-deflate", "rune-ui-deflate", "rune_ui_deflate", "MIT"),
     ("crates/rune-sha", "rune-sha", "rune-ui-sha", "rune_ui_sha", "MIT"),
+    ("crates/rune-rand", "rune-rand", "rune-ui-rand", "rune_ui_rand", "MIT"),
     ("crates/rune-codecs", "rune-codecs", "rune-ui-codecs", "rune_ui_codecs", "MIT"),
     ("crates/rune-avif-parse", "rune-avif-parse", "rune-ui-avif-parse", "rune_ui_avif_parse", "MIT"),
     ("crates/rune-exr", "rune-exr", "rune-ui-exr", "rune_ui_exr", "MIT"),
@@ -99,7 +100,11 @@ EXPECTED_CRATES = [
     ("crates/rune-notify", "rune-notify", "rune-ui-notify", "rune_notify", "MIT"),
 ]
 
-COMPANIONS = EXPECTED_CRATES[65:]
+# Companion crates start at rune-register; find it by name so adding a core crate
+# above it doesn't shift the slice.
+COMPANIONS = EXPECTED_CRATES[
+    next(i for i, row in enumerate(EXPECTED_CRATES) if row[0] == "crates/rune-register") :
+]
 
 FAKE_CARGO_PY = """\
 import io
@@ -221,10 +226,10 @@ class PublishCratesTests(unittest.TestCase):
                 f"STDOUT:\n{cls.result.stdout}\nSTDERR:\n{cls.result.stderr}"
             )
 
-    def test_staged_workspace_has_73_members_and_rewritten_deps(self) -> None:
+    def test_staged_workspace_has_74_members_and_rewritten_deps(self) -> None:
         root = tomllib.loads((self.stage_dir / "src" / "Cargo.toml").read_text(encoding="utf-8"))
         expected_dirs = [row[0] for row in EXPECTED_CRATES]
-        self.assertEqual(len(expected_dirs), 73)
+        self.assertEqual(len(expected_dirs), 74)
         self.assertEqual(root["workspace"]["members"], expected_dirs)
         self.assertEqual(root["workspace"]["default-members"], expected_dirs)
 
